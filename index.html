@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101819">
+  <title>Ночная смена — 3D-арены</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"
+      }
+    }
+  </script>
+  <script type="module" src="./js/main.js"></script>
+</head>
+<body>
+  <canvas id="arena-canvas" aria-hidden="true"></canvas>
+
+  <main>
+    <section id="start-screen" class="start-screen" aria-labelledby="game-title">
+      <header class="masthead">
+        <span class="station-mark" aria-hidden="true"></span>
+        <span>Ночная смена</span>
+      </header>
+
+      <div class="intro">
+        <h1 id="game-title"><span id="arena-title-first">ГРУЗОВАЯ</span> <span id="arena-title-second">СТАНЦИЯ</span></h1>
+        <p id="arena-description" class="intro-description">Ночной склад с контейнерами и узкими проходами</p>
+
+        <fieldset class="arena-picker">
+          <legend>Выбрать арену</legend>
+          <div class="arena-options">
+            <button id="arena-station-button" type="button" data-arena="station" aria-pressed="true" disabled>Грузовая станция</button>
+            <button id="arena-yard-button" type="button" data-arena="yard" aria-pressed="false" disabled>Солнечный двор</button>
+            <button id="arena-lab-button" type="button" data-arena="lab" aria-pressed="false" disabled>Белый модуль</button>
+          </div>
+        </fieldset>
+
+        <section class="controls" aria-labelledby="controls-title">
+          <h2 id="controls-title">Управление</h2>
+          <dl>
+            <div><dt><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></dt><dd>Движение</dd></div>
+            <div><dt><kbd>Мышь</kbd></dt><dd>Обзор</dd></div>
+            <div><dt><kbd>Shift</kbd></dt><dd>Бег</dd></div>
+            <div><dt><kbd>Пробел</kbd></dt><dd>Прыжок</dd></div>
+            <div><dt><kbd>ЛКМ</kbd></dt><dd>Выстрел</dd></div>
+            <div><dt><kbd>ПКМ</kbd><kbd>Q</kbd></dt><dd>Прицеливание</dd></div>
+            <div><dt><kbd>R</kbd></dt><dd>Перезарядка</dd></div>
+            <div><dt><kbd>V</kbd></dt><dd>Смена вида</dd></div>
+            <div><dt><kbd>Esc</kbd></dt><dd>Пауза</dd></div>
+          </dl>
+        </section>
+
+        <div class="start-actions">
+          <button id="play-button" class="primary-button" type="button" disabled>
+            Играть <span aria-hidden="true">→</span>
+          </button>
+          <button id="training-button" class="primary-button training-button" type="button" disabled>
+            Тренировка · 200 HP
+          </button>
+        </div>
+        <p id="load-status" class="load-status" role="status">Загрузка арены…</p>
+        <p class="mobile-notice">Для игры нужны клавиатура и мышь. Откройте её на компьютере.</p>
+        <noscript><p>Для запуска арены включите JavaScript.</p></noscript>
+      </div>
+    </section>
+
+    <section id="arena-screen" class="arena-screen" aria-label="Грузовая станция" hidden>
+      <div id="combat-hud" hidden>
+        <div id="damage-overlay" class="damage-overlay" aria-hidden="true"></div>
+        <div id="shield-overlay" class="shield-overlay" aria-hidden="true"></div>
+        <div class="encounter-hud">
+          <div class="health-panel">
+            <label for="health-meter">Здоровье <span id="health-value">100</span></label>
+            <meter id="health-meter" min="0" max="100" low="30" optimum="100" value="100"></meter>
+            <p class="shield-status" title="Аккумулятор на арене защищает от одного попадания">
+              <span>Щит</span> <span id="shield-value">0/1</span>
+            </p>
+          </div>
+          <dl class="encounter-stats">
+            <div><dt>Волна</dt><dd id="wave-value">1</dd></div>
+            <div><dt>Роботов</dt><dd id="robots-value">3</dd></div>
+            <div><dt>Счёт</dt><dd id="score-value">0</dd></div>
+          </dl>
+        </div>
+        <p id="wave-countdown" class="wave-countdown" role="status" hidden></p>
+        <div id="reticle" class="reticle" aria-hidden="true"></div>
+        <div id="magazine" class="magazine" aria-label="Патроны в магазине">
+          <span class="magazine-label">Патроны</span>
+          <div class="magazine-count">
+            <span id="ammo-count">30</span><span class="magazine-capacity" id="ammo-capacity">/ 30</span>
+          </div>
+          <p id="weapon-status" class="weapon-status" role="status"></p>
+        </div>
+      </div>
+      <section id="pause-screen" class="pause-screen" aria-labelledby="pause-title" hidden>
+        <div class="pause-card">
+          <h2 id="pause-title">Пауза</h2>
+          <p id="pause-status" class="load-status" role="status"></p>
+          <div class="pause-actions">
+            <button id="resume-button" class="primary-button" type="button">Продолжить</button>
+            <button id="menu-button" class="menu-button" type="button">В меню</button>
+          </div>
+        </div>
+      </section>
+      <section id="result-screen" class="pause-screen" aria-labelledby="result-title" hidden>
+        <div class="pause-card">
+          <h2 id="result-title">Игра окончена</h2>
+          <dl class="encounter-stats result-stats">
+            <div><dt>Счёт</dt><dd id="result-score">0</dd></div>
+            <div><dt id="result-record-label">Рекорд</dt><dd id="result-record">0</dd></div>
+            <div><dt>Волна</dt><dd id="result-wave">1</dd></div>
+          </dl>
+          <div class="pause-actions">
+            <button id="retry-button" class="primary-button" type="button">Ещё раз</button>
+            <button id="result-menu-button" class="menu-button" type="button">В меню</button>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+</body>
+</html>
